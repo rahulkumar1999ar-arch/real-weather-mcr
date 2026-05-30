@@ -1,0 +1,634 @@
+
+© MCR PRESENTS 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2676630089005571"
+     crossorigin="anonymous"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Weather Forecast</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f3f6fb;
+padding:18px;
+color:#111;
+overflow-x:hidden;
+}
+
+.container{
+max-width:1600px;
+margin:auto;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+margin-bottom:25px;
+}
+
+.left-head h1{
+font-size:34px;
+font-weight:900;
+}
+
+.left-head p{
+font-size:13px;
+opacity:0.7;
+margin-top:5px;
+}
+
+.search-box{
+display:flex;
+align-items:center;
+gap:10px;
+background:white;
+padding:12px 18px;
+border-radius:20px;
+box-shadow:0 8px 20px rgba(0,0,0,0.06);
+width:520px;
+max-width:100%;
+}
+
+.search-box input{
+border:none;
+outline:none;
+width:100%;
+font-size:16px;
+font-weight:bold;
+background:transparent;
+}
+
+.search-btn{
+background:#2563eb;
+color:white;
+border:none;
+padding:12px 24px;
+border-radius:16px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.top-grid{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:20px;
+margin-bottom:25px;
+}
+
+.main-card,
+.map-card{
+background:white;
+border-radius:28px;
+padding:22px;
+box-shadow:0 10px 25px rgba(0,0,0,0.05);
+overflow:hidden;
+}
+
+.location{
+font-size:28px;
+font-weight:900;
+margin-bottom:8px;
+}
+
+.date-text{
+font-size:13px;
+opacity:0.7;
+margin-bottom:8px;
+}
+
+.mini-hourly-scroll{
+display:flex;
+align-items:center;
+gap:0;
+overflow-x:auto;
+overflow-y:hidden;
+white-space:nowrap;
+width:100%;
+padding-top:12px;
+padding-bottom:6px;
+scroll-behavior:smooth;
+-webkit-overflow-scrolling:touch;
+}
+
+.mini-hourly-scroll::-webkit-scrollbar{
+height:5px;
+}
+
+.mini-hourly-scroll::-webkit-scrollbar-thumb{
+background:#cbd5e1;
+border-radius:20px;
+}
+
+.mini-hour-card{
+min-width:64px;
+max-width:64px;
+flex:0 0 auto;
+padding:6px 2px;
+text-align:center;
+border-right:1px solid #edf2f7;
+}
+
+.mini-hour-time{
+font-size:11px;
+font-weight:900;
+margin-bottom:3px;
+white-space:nowrap;
+}
+
+.mini-hour-icon img{
+width:28px;
+height:28px;
+object-fit:contain;
+}
+
+.mini-hour-temp{
+font-size:14px;
+font-weight:900;
+margin-top:2px;
+}
+
+.mini-hour-rain{
+font-size:10px;
+font-weight:bold;
+color:#2563eb;
+margin-top:2px;
+}
+
+.main-flex{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+margin-top:20px;
+}
+
+.weather-left{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.temp-big{
+font-size:72px;
+font-weight:900;
+line-height:1;
+}
+
+.condition{
+font-size:22px;
+font-weight:600;
+margin-top:15px;
+text-transform:capitalize;
+}
+
+.high-low{
+margin-top:12px;
+font-size:18px;
+opacity:0.7;
+}
+
+.details-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+min-width:320px;
+}
+
+.detail-box{
+padding:10px 0;
+border-bottom:1px solid #eee;
+}
+
+.detail-title{
+font-size:12px;
+opacity:0.7;
+margin-bottom:4px;
+}
+
+.detail-value{
+font-size:22px;
+font-weight:900;
+}
+
+.section-title{
+font-size:26px;
+font-weight:900;
+margin:35px 0 18px;
+}
+
+.day-list{
+display:flex;
+gap:15px;
+overflow-x:auto;
+padding-bottom:10px;
+scroll-behavior:smooth;
+}
+
+.day-card{
+min-width:180px;
+background:white;
+padding:15px;
+border-radius:22px;
+text-align:center;
+box-shadow:0 8px 20px rgba(0,0,0,0.05);
+flex-shrink:0;
+cursor:pointer;
+}
+
+.day-name{
+font-size:20px;
+font-weight:500;
+}
+
+.day-date{
+font-size:13px;
+opacity:0.7;
+margin-top:5px;
+}
+
+.day-temp{
+font-size:28px;
+font-weight:900;
+margin-top:10px;
+}
+
+.day-rain{
+margin-top:8px;
+font-weight:bold;
+font-size:13px;
+opacity:0.7;
+}
+
+.weather-icon-real{
+width:95px;
+height:95px;
+object-fit:contain;
+}
+
+#map{
+height:500px;
+border-radius:24px;
+overflow:hidden;
+}
+
+@media(max-width:1000px){
+.top-grid{
+grid-template-columns:1fr;
+}
+
+.temp-big{
+font-size:58px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<div class="left-head">
+<h1>Real Weather Forecast</h1>
+<p>Live Accurate Weather Updates</p>
+</div>
+
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search city or village">
+<button class="search-btn" onclick="searchPlace()">Search</button>
+</div>
+
+</div>
+
+<div class="top-grid">
+
+<div class="main-card">
+
+<div class="location" id="city">Loading...</div>
+<div class="date-text" id="dateText">Loading...</div>
+
+<div class="mini-hourly-scroll" id="miniHourlyScroll"></div>
+
+<div class="main-flex">
+
+<div>
+<div class="weather-left">
+<div id="mainIcon"></div>
+<div class="temp-big" id="temp">--°</div>
+</div>
+
+<div class="condition" id="desc">Loading...</div>
+<div class="high-low" id="highlow">H: --° L: --°</div>
+</div>
+
+<div class="details-grid">
+
+<div class="detail-box">
+<div class="detail-title">RealFeel®</div>
+<div class="detail-value" id="feels">--°</div>
+</div>
+
+<div class="detail-box">
+<div class="detail-title">Humidity</div>
+<div class="detail-value" id="humidity">--%</div>
+</div>
+
+<div class="detail-box">
+<div class="detail-title">Wind</div>
+<div class="detail-value" id="wind">-- km/h</div>
+</div>
+
+<div class="detail-box">
+<div class="detail-title">Rain</div>
+<div class="detail-value" id="rain">--%</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="map-card">
+<div id="map"></div>
+</div>
+
+</div>
+
+<div class="section-title">7-Day Forecast</div>
+<div class="day-list" id="dailyForecast"></div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const apiKey = "74fb39ae47ff4e4b8962a3acf32445cc";
+
+let map = L.map('map').setView([20.5937,78.9629],5);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+attribution:'© OpenStreetMap'
+}
+).addTo(map);
+
+let marker =
+L.marker([20.5937,78.9629]).addTo(map);
+
+function getWeatherSVG(iconCode){
+
+if(iconCode.includes('01d')){
+return `<img class="weather-icon-real" src="https://cdn-icons-png.flaticon.com/512/3222/3222800.png">`;
+}
+
+if(iconCode.includes('02') || iconCode.includes('03') || iconCode.includes('04')){
+return `<img class="weather-icon-real" src="https://cdn-icons-png.flaticon.com/512/1146/1146869.png">`;
+}
+
+if(iconCode.includes('09') || iconCode.includes('10')){
+return `<img class="weather-icon-real" src="https://cdn-icons-png.flaticon.com/512/3351/3351979.png">`;
+}
+
+if(iconCode.includes('11')){
+return `<img class="weather-icon-real" src="https://cdn-icons-png.flaticon.com/512/1779/1779940.png">`;
+}
+
+return `<img class="weather-icon-real" src="https://cdn-icons-png.flaticon.com/512/4485/4485950.png">`;
+}
+
+async function fetchWeather(lat,lon,placeName='Current Location'){
+
+window.lastLat = lat;
+window.lastLon = lon;
+window.lastPlace = placeName;
+
+try{
+
+const response = await fetch(
+`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`
+);
+
+const data = await response.json();
+
+if(data.cod !== '200'){
+alert('Weather API Error');
+return;
+}
+
+window.weatherForecastData = data.list;
+
+const current = data.list[0];
+
+city.innerHTML = placeName;
+temp.innerHTML = Math.round(current.main.temp)+'°';
+desc.innerHTML = current.weather[0].description;
+feels.innerHTML = Math.round(current.main.feels_like)+'°';
+humidity.innerHTML = current.main.humidity+'%';
+wind.innerHTML = Math.round(current.wind.speed)+' km/h';
+rain.innerHTML = (current.pop * 100).toFixed(0)+'%';
+highlow.innerHTML = `H: ${Math.round(current.main.temp_max)}° L: ${Math.round(current.main.temp_min)}°`;
+mainIcon.innerHTML = getWeatherSVG(current.weather[0].icon);
+
+dateText.innerHTML = new Date().toLocaleString();
+
+const miniHourly = document.getElementById('miniHourlyScroll');
+miniHourly.innerHTML = '';
+
+const hourlyCount = Math.min(data.list.length,24);
+
+for(let i=0;i<hourlyCount;i++){
+
+const item = data.list[i];
+
+miniHourly.innerHTML += `
+<div class="mini-hour-card">
+<div class="mini-hour-time">
+${i===0 ? 'NOW' : new Date(item.dt_txt).toLocaleTimeString('en-US',{hour:'numeric',hour12:true}).replace(' ','')}
+</div>
+<div class="mini-hour-icon">
+${getWeatherSVG(item.weather[0].icon)}
+</div>
+<div class="mini-hour-temp">
+${Math.round(item.main.temp)}°
+</div>
+<div class="mini-hour-rain">
+${(item.pop * 100).toFixed(0)}%
+</div>
+</div>`;
+}
+
+const dailyDiv = document.getElementById('dailyForecast');
+dailyDiv.innerHTML = '';
+
+const weekNames = [
+'Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'
+];
+
+const uniqueDays = {};
+
+data.list.forEach(item=>{
+const date = item.dt_txt.split(' ')[0];
+if(!uniqueDays[date]) uniqueDays[date] = item;
+});
+
+const daysArray = Object.values(uniqueDays);
+
+daysArray.slice(0,7).forEach(item=>{
+
+const date = new Date(item.dt_txt);
+const dateKey = item.dt_txt.split(' ')[0];
+
+dailyDiv.innerHTML += `
+<div class="day-card" onclick="openDayDetails('${dateKey}')">
+<div class="day-name">${weekNames[date.getDay()]}</div>
+<div class="day-date">${dateKey}</div>
+${getWeatherSVG(item.weather[0].icon)}
+<div class="day-temp">
+${Math.round(item.main.temp_max)}° ${Math.round(item.main.temp_min)}°
+</div>
+<div class="day-rain">
+💧 ${(item.pop * 100).toFixed(0)}%
+</div>
+</div>`;
+
+});
+
+if(daysArray.length > 0){
+openDayDetails(daysArray[0].dt_txt.split(' ')[0]);
+}
+
+map.setView([lat,lon],10);
+marker.setLatLng([lat,lon]);
+
+}catch(error){
+console.log(error);
+alert('Weather loading failed');
+}
+}
+
+function openDayDetails(dateKey){
+
+const oldBox = document.getElementById('fullDayWeather');
+if(oldBox) oldBox.remove();
+
+const detailBox = document.createElement('div');
+
+detailBox.id = 'fullDayWeather';
+
+detailBox.innerHTML = `
+<div style="margin-top:28px;background:white;padding:22px;border-radius:28px;box-shadow:0 8px 20px rgba(0,0,0,0.05);">
+<h2 style="font-size:28px;font-weight:900;margin-bottom:20px;">Hourly Day & Night Forecast</h2>
+<div id="hourlyDayScroll" style="display:flex;overflow-x:auto;gap:14px;padding-bottom:10px;"></div>
+</div>`;
+
+document.querySelector('.container').appendChild(detailBox);
+
+const hourlyDayScroll = document.getElementById('hourlyDayScroll');
+
+const selectedItems = window.weatherForecastData.filter(item=>{
+return item.dt_txt.startsWith(dateKey);
+});
+
+selectedItems.forEach(item=>{
+
+const hour = new Date(item.dt_txt)
+.toLocaleTimeString('en-US',{hour:'numeric',hour12:true})
+.replace(' ','');
+
+hourlyDayScroll.innerHTML += `
+<div style="min-width:130px;background:#f8fafc;padding:14px;border-radius:20px;text-align:center;flex-shrink:0;border:1px solid #e5e7eb;">
+<div style="font-size:15px;font-weight:900;margin-bottom:8px;">${hour}</div>
+${getWeatherSVG(item.weather[0].icon)}
+<div style="font-size:24px;font-weight:900;margin-top:8px;">${Math.round(item.main.temp)}°</div>
+<div style="font-size:12px;font-weight:bold;color:#2563eb;margin-top:6px;">Rain ${(item.pop * 100).toFixed(0)}%</div>
+<div style="font-size:12px;margin-top:7px;opacity:0.7;text-transform:capitalize;">${item.weather[0].description}</div>
+<div style="margin-top:10px;font-size:12px;line-height:1.7;">
+💧 ${item.main.humidity}%<br>
+🌬 ${Math.round(item.wind.speed)} km/h<br>
+📈 ${item.main.pressure} mb
+</div>
+</div>`;
+
+});
+}
+
+async function searchPlace(){
+
+const place = document.getElementById('searchInput').value;
+if(!place) return;
+
+try{
+
+const geo = await fetch(
+`https://nominatim.openstreetmap.org/search?format=json&q=${place}`
+);
+
+const geoData = await geo.json();
+
+if(geoData.length===0){
+alert('Place not found');
+return;
+}
+
+fetchWeather(
+geoData[0].lat,
+geoData[0].lon,
+geoData[0].display_name
+);
+
+}catch(error){
+alert('Search failed');
+console.log(error);
+}
+}
+
+navigator.geolocation.getCurrentPosition(
+(position)=>{
+fetchWeather(
+position.coords.latitude,
+position.coords.longitude,
+'Your Location'
+);
+},
+()=>{
+fetchWeather(28.6139,77.2090,'New Delhi, India');
+}
+);
+
+document.getElementById('searchInput')
+.addEventListener('keydown',(e)=>{
+if(e.key==='Enter') searchPlace();
+});
+
+setInterval(()=>{
+if(window.lastLat && window.lastLon){
+fetchWeather(
+window.lastLat,
+window.lastLon,
+window.lastPlace || 'Your Location'
+);
+}
+},30000);
+
+</script>
+</body>
+</html>
+```
